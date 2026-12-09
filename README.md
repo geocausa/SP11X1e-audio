@@ -1,36 +1,46 @@
-# Surface Pro 11 (X1E) native audio for Linux
+# Surface Pro 11 (X1E) — native Linux audio
 
-Evidence-driven native **speaker output + internal microphone input** for the
-Microsoft Surface Pro 11 with Qualcomm X1E80100 AudioReach, SoundWire, dual
-WSA884x amplifiers, LPASS VA/TX macros, and the source-owned **UbiG** speaker
-engine.
+**FullIO v19c + UbiG** is the recommended built-in audio baseline (accepted 26 August 2026) for the Qualcomm X1E80100 Surface Pro 11. It combines protected stereo speaker playback, native stereo microphone capture and the source-owned UbiG speaker engine.
 
-> **Current recommended state — FullIO v19c + UbiG (2026-08-26).**
-> FullIO v19c combines the exact Golden-v33 protected speaker graph with the
-> accepted native two-channel MicArray path. The kernel/initrd and microphone
-> code remain the v18 0072+0078 production delta; the v19c change is the merged
-> AudioReach topology and collision-free capture graph-object allocation.
->
-> The retained Windows RAW ↔ Linux microphone A/B remains **98.27% overall
-> parity**. FullIO additionally restores the exact endpoint volume/mute +
-> volume-dependent MSIIR/GainStep path: active playback uses WSA RX84 and DSP
-> endpoint mute, while idle returns to Golden RX81. Protected playback and
-> MicArray capture run concurrently with clean runtime-PM teardown.
->
-> System suspend/resume is deliberately outside this release gate and belongs
-> to its separate dedicated RE.
+## Start here
 
-The production desktop output selector exposes only **SP11 UbiG** for the
-built-in speakers. The physical ALSA speaker remains an internal hidden backend;
-the old transparent UbiG bypass is no longer autoloaded and is retained only as
-historical diagnostic material.
+| Component | Recommended version |
+|---|---|
+| Built-in audio | [FullIO v19c](deploy/native-audio-v19c/) |
+| Speaker protection | [Golden v33](deploy/golden-v33/) |
+| Equalizer | [UbiG Control 0.1.3](ubig/docs/CONTROL-APP.md) |
+| Rollback | [Native Audio v18](deploy/native-audio-v18/) |
 
-Start with [`deploy/native-audio-v19c/`](deploy/native-audio-v19c/),
-[`repro/native-audio-v19c/`](repro/native-audio-v19c/),
-[`deploy/ubig/`](deploy/ubig/), the
-[`FullIO v19c acceptance checkpoint`](docs/checkpoints/2026-08-26-FULLIO-V19C-GOLDEN-MIC-COLLISION-FIX-ACCEPTANCE.md),
-the [`current v19c audit`](docs/audit/2026-08-26-SP11-NATIVE-AUDIO-FULLIO-V19C-AUDIT.md),
-and the [`CURRENT handoff`](docs/checkpoints/CURRENT-SP11-AUDIO.md).
+### Installation and verification
+
+FullIO is a board-specific kernel/topology integration, not a generic desktop audio package. Follow the [deployment documentation](deploy/native-audio-v19c/README.md) and [reproduction guide](repro/native-audio-v19c/README.md). The historical exact reproduction baseline is Linux 7.1.5; do not replace a newer working integrated kernel with historical artifacts without checking compatibility. Keep a known-good boot entry.
+
+The public repository contains source and verification material; private vendor binaries, ACDB and owner-only tuning payloads are not distributed. See [published releases](https://github.com/geocausa/SP11X1e-audio/releases) for available assets.
+
+### UbiG Equalizer
+
+The optional GTK4 controller provides seven profiles, a 20-band ±12 dB custom equalizer, live engine status and saved per-user settings. It requires an already-running compatible UbiG ABI v2 engine; it does not install or restart the audio engine.
+
+From a clean clone on ARM64 Ubuntu:
+
+```bash
+sudo apt install build-essential python3 python3-gi gir1.2-gtk-4.0
+./packaging/debian/build-control-deb.sh
+sudo apt install ./dist/ubig-control_0.1.3_arm64.deb
+ubigctl status
+ubig-geq
+```
+
+Launch **UbiG Equalizer** from the application menu. See the [control application guide](ubig/docs/CONTROL-APP.md).
+
+### Accepted scope
+
+- Protected built-in stereo speakers and concurrent native 48 kHz stereo internal microphone capture.
+- Runtime audio power management and stream teardown.
+- Retained Windows/Linux microphone A/B parity: 98.27% under the documented test conditions.
+- System suspend/resume, external audio integration and upstreaming remain separate work; this is not a claim of upstream kernel support.
+
+See the [acceptance checkpoint](docs/checkpoints/2026-08-26-FULLIO-V19C-GOLDEN-MIC-COLLISION-FIX-ACCEPTANCE.md), [audit](docs/audit/2026-08-26-SP11-NATIVE-AUDIO-FULLIO-V19C-AUDIT.md) and [current handoff](docs/checkpoints/CURRENT-SP11-AUDIO.md).
 
 ## Recommended boot set
 
