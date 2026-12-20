@@ -2,6 +2,8 @@
 
 **FullIO v19c + UbiG** is the recommended built-in audio baseline (accepted 26 August 2026) for the Qualcomm X1E80100 Surface Pro 11. It combines protected stereo speaker playback, native stereo microphone capture and the source-owned UbiG speaker engine.
 
+**Surface Pro 11 Linux** · **Audio** · [Touch and pen](https://github.com/geocausa/SP11X1e-touchscreen) · [Cameras](https://github.com/geocausa/SP11X1ECamera) · [Suspend and resume](https://github.com/geocausa/sp11-suspend-resume-public)
+
 ## Start here
 
 | Component | Recommended version |
